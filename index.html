@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floor Hub</title>
+    <style>
+        :root {
+            --ph-orange: #ff9000;
+            --ph-black: #0d0d0d;
+            --ph-grey: #1b1b1b;
+            --ph-card: #121212;
+            --btn-idle: #313131;
+        }
+
+        body {
+            background-color: var(--ph-black);
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            margin: 0;
+        }
+
+        /* PH LOGO Style */
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            letter-spacing: -1px;
+        }
+        .logo span:last-child {
+            background-color: var(--ph-orange);
+            color: black;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-left: 5px;
+        }
+
+        .container {
+            background-color: var(--ph-card);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+        }
+
+        .code-box {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .code-box span { color: var(--ph-orange); font-weight: bold; }
+
+        /* 選色區 */
+        .color-picker {
+            display: flex;
+            gap: 10px;
+        }
+        .c-btn {
+            width: 35px; height: 35px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .c-btn.active { border-color: white; transform: scale(1.1); }
+        .c-btn.disabled { opacity: 0.2; cursor: not-allowed; filter: grayscale(1); }
+
+        /* 樓層區塊 */
+        .floor-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .floor-row {
+            display: grid;
+            grid-template-columns: 40px repeat(4, 1fr);
+            gap: 10px;
+            align-items: center;
+        }
+        .floor-label {
+            color: #777;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .door {
+            background: var(--btn-idle);
+            border: none;
+            color: white;
+            padding: 15px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .door:hover:not(.locked) {
+            background: #444;
+            box-shadow: inset 0 0 0 1px var(--ph-orange);
+        }
+        .door.locked {
+            cursor: not-allowed;
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: #444;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="logo">FLOOR<span>HUB</span></div>
+
+    <div class="container">
+        <div class="header-info">
+            <div class="code-box">
+                Code: <span>899968</span><br>
+                PWD: <span>5278</span>
+            </div>
+            <div class="color-picker" id="colorPicker">
+                </div>
+        </div>
+
+        <div class="floor-grid" id="building">
+            </div>
+    </div>
+
+    <div class="footer">Copyright © wuca.cc All Rights Reserved.</div>
+
+    <script>
+        const colors = [
+            { id: 'orange', code: '#ff9000' },
+            { id: 'green', code: '#00ff00' },
+            { id: 'blue', code: '#0066ff' },
+            { id: 'pink', code: '#ffbaba' }
+        ];
+
+        let selectedColor = null;
+
+        // 初始化顏色選擇
+        const picker = document.getElementById('colorPicker');
+        colors.forEach(c => {
+            const btn = document.createElement('div');
+            btn.className = 'c-btn';
+            btn.style.backgroundColor = c.code;
+            btn.onclick = () => {
+                document.querySelectorAll('.c-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedColor = c;
+            };
+            picker.appendChild(btn);
+        });
+
+        // 初始化 10 層樓
+        const building = document.getElementById('building');
+        for (let i = 10; i >= 1; i--) {
+            const row = document.createElement('div');
+            row.className = 'floor-row';
+            
+            const label = document.createElement('div');
+            label.className = 'floor-label';
+            label.innerText = i;
+            row.appendChild(label);
+
+            for (let j = 1; j <= 4; j++) {
+                const btn = document.createElement('button');
+                btn.className = 'door';
+                btn.innerText = j;
+                btn.onclick = () => {
+                    if (!selectedColor) {
+                        alert('請先選擇一個顏色！');
+                        return;
+                    }
+                    // 佔用邏輯
+                    btn.style.backgroundColor = selectedColor.code;
+                    btn.style.color = (selectedColor.id === 'pink' || selectedColor.id === 'orange') ? 'black' : 'white';
+                    btn.classList.add('locked');
+                };
+                row.appendChild(btn);
+            }
+            building.appendChild(row);
+        }
+    </script>
+</body>
+</html>
